@@ -1,0 +1,14 @@
+[workspace]
+channels = ["https://prefix.dev/conda-forge"]
+name = "ncku-2025-arch"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+setup = "./setup.sh"
+
+[dependencies]
+graphviz = ">=14.0.4,<15"
+jupyter_client = ">=8.6.3,<9"
+openjdk = ">=17.0.17,<18"
+python = ">=3.14,<3.15"

@@ -10,5 +10,17 @@
 *.xml
 
 # Jupyter-scala scripts
+cs
 coursier
 almond
+
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+
+.vscode/
+
+.metals/
+.scala-build/
+
+__pycache__/
