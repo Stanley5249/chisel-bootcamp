@@ -145,7 +145,7 @@ Download the [chisel-bootcamp](https://github.com/freechipsproject/chisel-bootca
 and unpack it in a directory you have access to.
 Ideally, you should put it in a path that has no spaces.
 
-Install the customization script by moving `chisel-bootcamp/source/custom.js` to 
+Install the customization script by moving `chisel-bootcamp/source/custom.js` to
 `%HOMEDRIVE%%HOMEPATH%\.jupyter\custom\custom.js`.
 If you already have a custom.js file, append this script to it.
 
@@ -167,5 +167,3 @@ a browser window.
 If you require a proxy, try uncommenting and changing the relevant lines at the start of `source/load-ivy.sc`.
 
 Good Luck!
-
-
