@@ -22,6 +22,29 @@ It teaches you Scala along the way, and it frames the learning of Chisel on the 
 
 ## Getting Started
 
+### Local Development with Pixi
+
+For local development, we recommend using [Pixi](https://pixi.sh/), a fast and modern package manager:
+
+```bash
+# Install pixi
+curl -fsSL https://pixi.sh/install.sh | sh
+
+# Clone and setup
+git clone https://github.com/sysprog21/chisel-bootcamp.git
+cd chisel-bootcamp
+
+# Install dependencies
+pixi install
+
+# Setup Almond kernel for Scala notebooks
+pixi run setup
+
+# (Optional) Install prek for pre-commit hooks
+pixi global install prek
+prek install
+```
+
 ### Quick Start with Docker
 
 The fastest way to get started is using the prebuilt Docker image that supports both x86-64 and Arm64:

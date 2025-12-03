@@ -18,5 +18,8 @@ ALMOND_VERSION=0.10.9
     -o almond --force
 ./almond --install --force
 
-python patch_kernel.py
+# Install scalafmt for code formatting
+echo "Installing scalafmt..."
+./cs install scalafmt
 
+python patch_kernel.py

@@ -1,0 +1,29 @@
+repos:
+  # Scala formatting with scalafmt
+  - repo: local
+    hooks:
+      - id: scalafmt
+        name: format scala code
+        entry: ./cs launch scalafmt -- --non-interactive
+        language: system
+        types: [scala]
+        pass_filenames: true
+
+  # Clean Jupyter notebook outputs using nb-clean
+  - repo: local
+    hooks:
+      - id: nb-clean
+        name: clean notebook outputs
+        entry: pixi run nb-clean clean --remove-empty-cells
+        language: system
+        types: [jupyter]
+        pass_filenames: true
+
+  # Built-in hooks for general file hygiene
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.ipynb$|^images/
+      - id: end-of-file-fixer
+        exclude: \.ipynb$|^images/
+      - id: check-yaml
