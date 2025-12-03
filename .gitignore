@@ -5,6 +5,7 @@
 /*/.DS_Store
 /*/*/.DS_Store
 *.anno
+*.anno.json
 *.fir
 *.v
 *.xml
