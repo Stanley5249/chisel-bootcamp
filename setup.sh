@@ -9,15 +9,13 @@ if [ ! -f "cs" ]; then
 fi
 
 # Install almond
-SCALA_VERSION=2.12.10
-ALMOND_VERSION=0.9.1
+SCALA_VERSION=2.12.12
+ALMOND_VERSION=0.10.9
 
 ./cs bootstrap \
-    -r jitpack \
-    --shared-target user \
-    --shared sh.almond:scala-kernel-api_${SCALA_VERSION}@user \
-    sh.almond:scala-kernel_${SCALA_VERSION}:${ALMOND_VERSION} \
-    -o almond
+    almond:${ALMOND_VERSION} \
+    --scala ${SCALA_VERSION} \
+    -o almond --force
 ./almond --install --force
 
 python patch_kernel.py

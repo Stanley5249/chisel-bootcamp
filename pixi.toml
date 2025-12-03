@@ -10,5 +10,5 @@ setup = "./setup.sh"
 [dependencies]
 graphviz = ">=14.0.4,<15"
 jupyter_client = ">=8.6.3,<9"
-openjdk = ">=17.0.17,<18"
+openjdk = ">=11.0.29,<12"
 python = ">=3.14,<3.15"
