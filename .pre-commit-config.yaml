@@ -14,6 +14,12 @@ repos:
     hooks:
       - id: nb-clean
 
+  # Ruff linter and formatter for Python
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.9
+    hooks:
+      - id: ruff-format
+
   # Built-in hooks for general file hygiene
   - repo: builtin
     hooks:
