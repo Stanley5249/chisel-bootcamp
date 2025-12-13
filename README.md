@@ -40,10 +40,29 @@ pixi install
 # Setup Almond kernel for Scala notebooks
 pixi run setup
 
-# (Optional) Install prek for pre-commit hooks
-pixi global install prek
-prek install
+# Launch Jupyter Notebook
+pixi run jupyter notebook
 ```
+
+#### Optional: Development Tools
+
+For contributors who want to maintain code quality:
+
+```bash
+# Setup pre-commit hooks with prek (uses the dev environment)
+pixi run -e dev prek install
+
+# Run the hooks manually on all files
+pixi run -e dev prek run --all-files
+```
+
+This sets up automatic formatting for:
+- Scala code (via scalafmt)
+- Python code (via ruff)
+- Jupyter notebooks (via nb-clean)
+- General file hygiene (trailing whitespace, end-of-file fixes)
+
+The hooks will automatically run on `git commit`. You can also run them manually with `pixi run -e dev prek run`.
 
 ### Quick Start with Docker
 
@@ -77,6 +96,29 @@ The rest of *Module 2* covers combinational and sequential logic, as well as sof
 *Module 3* teaches you how to write hardware generators in Chisel that take advantage of Scala's high-level programming language features.
 By the end, you will be able to read and understand most of the [Chisel code base](https://github.com/freechipsproject/chisel3) and begin using [Rocket Chip](https://github.com/freechipsproject/rocket-chip).
 This tutorial *does not* yet cover SBT, build systems, backend flows for FPGA or ASIC processes, or analog circuits.
+
+## Technical Details
+
+This bootcamp uses the following versions for reproducible results:
+- **OpenJDK**: 11.0.29
+- **Scala**: 2.12.12
+- **Almond Kernel**: 0.10.9
+- **Python**: 3.14
+- **Graphviz**: 14.0.4+
+
+The setup script automatically configures the Almond Scala kernel to work within the Pixi environment, ensuring all dependencies (including Java and Graphviz) are correctly resolved when executing notebook cells.
+
+### Important Notes for Notebook Execution
+
+When working with the notebooks, note the following changes for compatibility:
+
+1. **Import paths**: Use `chiseltest` instead of the older `chisel3.tester`:
+   ```scala
+   import chiseltest._
+   import chiseltest.RawTester.test
+   ```
+
+2. **Kernel patching**: The `patch_kernel.py` script modifies the Almond kernel configuration to prefix commands with `pixi run`, ensuring the notebook execution environment has access to all Pixi-managed dependencies (Java, Graphviz, etc.).
 
 ## Motivation
 All hardware description languages support writing single instances.
