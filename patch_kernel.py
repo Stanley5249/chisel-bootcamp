@@ -1,6 +1,5 @@
 import json
 import os
-import shutil
 import subprocess
 import sys
 import unittest
@@ -33,31 +32,16 @@ def get_jupyter_data_dir() -> Path:
     return get_jupyter_data_dir_from_command() or get_jupyter_data_dir_fallback()
 
 
-def get_java_path_from_pixi() -> str | None:
-    """Try to get java path from pixi. Returns None on failure."""
-    try:
-        output = subprocess.check_output(["pixi", "run", "which", "java"], text=True)
-    except (FileNotFoundError, subprocess.CalledProcessError):
-        return None
-    return output.strip() or None
-
-
-def get_java_path() -> str | None:
-    return get_java_path_from_pixi() or shutil.which("java")
-
-
-def patch_kernel_spec(kernel_json_path: Path, java_path: str) -> bool:
+def patch_kernel_spec(kernel_json_path: Path) -> bool:
     """
-    Patches the kernel.json file to use the specified java path.
+    Patches the kernel.json file to prepend 'pixi run' to the argv.
     Returns True if patched, False if no change needed.
     Raises: json.JSONDecodeError, KeyError, OSError
     """
     spec: dict[str, Any] = json.loads(kernel_json_path.read_text())
 
-    if spec["argv"][0] == java_path:
-        return False
-
-    spec["argv"][0] = java_path
+    # Prepend pixi run to the existing argv
+    spec["argv"][:0] = ["pixi", "run"]
     kernel_json_path.write_text(json.dumps(spec, indent=2))
     return True
 
@@ -70,19 +54,14 @@ def main() -> None:
         subprocess.run(["jupyter", "kernelspec", "list"])
         sys.exit(1)
 
-    java_path = get_java_path()
-    if not java_path:
-        print("Error: Could not determine java path")
-        sys.exit(1)
-
     try:
-        patched = patch_kernel_spec(kernel_json_path, java_path)
+        patched = patch_kernel_spec(kernel_json_path)
     except (json.JSONDecodeError, KeyError, OSError) as e:
         print(f"Error patching {kernel_json_path}: {e}")
         sys.exit(1)
 
     if patched:
-        print(f"Kernel spec updated: argv[0] -> {java_path}")
+        print("Kernel spec updated: argv prepended with ['pixi', 'run']")
     else:
         print("Kernel spec already up to date.")
 
@@ -100,20 +79,6 @@ class TestKernelPatch(unittest.TestCase):
         self.assertIsInstance(result, Path)
         self.assertTrue(str(result).endswith("jupyter"))
 
-    @patch("subprocess.check_output")
-    def test_get_java_path_success(self, mock_check_output: MagicMock) -> None:
-        mock_check_output.return_value = "/usr/bin/java\n"
-        self.assertEqual(get_java_path(), "/usr/bin/java")
-
-    @patch("shutil.which")
-    @patch("subprocess.check_output")
-    def test_get_java_path_fallback(
-        self, mock_check_output: MagicMock, mock_which: MagicMock
-    ) -> None:
-        mock_check_output.side_effect = FileNotFoundError
-        mock_which.return_value = "/fallback/java"
-        self.assertEqual(get_java_path(), "/fallback/java")
-
     def test_patch_kernel_spec_updates(self) -> None:
         import tempfile
 
@@ -122,24 +87,18 @@ class TestKernelPatch(unittest.TestCase):
             p.write_text(
                 json.dumps(
                     {
-                        "argv": ["old_java", "-jar", "kernel.jar"],
+                        "argv": ["java", "-jar", "kernel.jar"],
                         "display_name": "Scala",
                         "language": "scala",
                     }
                 )
             )
 
-            self.assertTrue(patch_kernel_spec(p, "/new/java"))
-            self.assertEqual(json.loads(p.read_text())["argv"][0], "/new/java")
-
-    def test_patch_kernel_spec_no_change(self) -> None:
-        import tempfile
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            p = Path(tmpdir) / "kernel.json"
-            p.write_text(json.dumps({"argv": ["/same/java"]}))
-
-            self.assertFalse(patch_kernel_spec(p, "/same/java"))
+            self.assertTrue(patch_kernel_spec(p))
+            self.assertEqual(
+                json.loads(p.read_text())["argv"],
+                ["pixi", "run", "java", "-jar", "kernel.jar"],
+            )
 
 
 if __name__ == "__main__":
