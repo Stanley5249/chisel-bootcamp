@@ -7,17 +7,12 @@ repos:
         entry: ./cs launch scalafmt -- --non-interactive
         language: system
         types: [scala]
-        pass_filenames: true
 
   # Clean Jupyter notebook outputs using nb-clean
-  - repo: local
+  - repo: https://github.com/srstevenson/nb-clean
+    rev: 4.0.1
     hooks:
       - id: nb-clean
-        name: clean notebook outputs
-        entry: pixi run nb-clean clean --remove-empty-cells
-        language: system
-        types: [jupyter]
-        pass_filenames: true
 
   # Built-in hooks for general file hygiene
   - repo: builtin
